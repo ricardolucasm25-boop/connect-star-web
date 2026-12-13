@@ -2,7 +2,7 @@
 <html lang="es-PE">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Connect Star | Internet 100% Fibra Óptica en tu hogar</title>
     <meta
       name="description"
@@ -26,7 +26,7 @@
       .btn-plan {display:none!important}
       .main-nav {order:2;width:100%;display:flex!important;position:static!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center}
     </style></noscript>
-    <link rel="stylesheet" href="./styles.css?v=20261213a" />
+    <link rel="stylesheet" href="./styles.css?v=20261213b" />
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -37,6 +37,62 @@
       "areaServed": "Perú",
       "priceRange": "S/50 - S/130",
       "image": "https://cstar.pe/assets/connect-star-logo.png?v=20261213a"
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿La instalación está incluida?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "La instalación está sujeta a evaluación técnica, cobertura y disponibilidad de equipos. Si ves una promoción de instalación en la franja superior, se coordina por WhatsApp: un asesor te confirma las condiciones de tu caso antes de agendar."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Los planes incluyen TV?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Los planes de S/70, S/100 y S/130 incluyen internet + TV con más de 90 canales HD."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿El plan recomendado tiene promoción?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sí: el plan de S/100 incluye 500 Mbps y navega a 1000 Mbps durante los primeros 3 meses, según disponibilidad. El plan de S/130 tiene la misma promoción."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cómo valido si hay cobertura en mi zona?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usa el consultor de cobertura de esta página o escríbenos por WhatsApp con tu distrito y una referencia de dirección. Te confirmamos la factibilidad sin costo."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué diferencia hay entre WiFi 5 y WiFi 6?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "WiFi 6 es la generación más reciente: soporta más dispositivos a la vez, con menor latencia y mejor rendimiento. Está incluido en los planes de 500 y 800 Mbps."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué necesito para contratar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Solo tu DNI o RUC, un número de contacto y la dirección de instalación. Todo el proceso se coordina por WhatsApp."
+          }
+        }
+      ]
     }
     </script>
   </head>
@@ -78,12 +134,11 @@
 
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-    <!-- Franja de promo estacional. El texto se edita en script.js (constante PROMO_ESTACIONAL);
-         si esa constante queda vacía, script.js retira esta franja entera. -->
-    <div class="top-strip" id="promoEstacional">
+    <!-- El script resuelve la campaña antes de que se dibuje la cabecera. -->
+    <div class="top-strip" id="promoEstacional" hidden>
       <p class="promo-ticker">
         <svg class="ico i-star" aria-hidden="true"><use href="#i-star"/></svg>
-        <span class="promo-text">Navidad Connect Star: instalación gratis hasta el 31 de diciembre</span>
+        <span class="promo-text"></span>
       </p>
       <button class="promo-cta" type="button" id="promoEstacionalBtn">
         <svg class="ico-wa" aria-hidden="true"><use href="#wa-ico"></use></svg>
@@ -91,7 +146,9 @@
       </button>
     </div>
 
+    <script src="./script.js?v=20261213b"></script>
     <header class="site-header">
+      <div class="guirnalda" hidden aria-hidden="true"></div>
       <div class="progress" aria-hidden="true"></div>
       <div class="nav-shell">
         <a class="brand" href="#inicio">
@@ -118,7 +175,7 @@
         <div class="hero-grid">
           <div class="hero-copy">
             <p class="hero-kicker"><svg class="ico i-radio-tower" aria-hidden="true"><use href="#i-radio-tower"/></svg>Internet hogar · 100% fibra óptica</p>
-            <h1 id="heroTitle">Velocidad real para <span>todo tu hogar.</span></h1>
+            <h1 id="heroTitle"><span class="hero-line">Velocidad real para </span><span class="hero-line accent">todo tu hogar.</span></h1>
             <p class="hero-lede">Streaming, gaming y trabajo, todos conectados.</p>
             <div class="hero-actions">
               <a class="btn btn-wa" href="https://wa.me/51967967540?text=Hola%20Connect%20Star%2C%20quiero%20contratar%20un%20plan%20de%20fibra%20%C3%B3ptica." target="_blank" rel="noopener">
@@ -154,6 +211,7 @@
           </p>
         </div>
 
+        <div class="promo-insignia" hidden><strong></strong><span></span></div>
         <div class="plan-controls" role="group" aria-label="Filtro de planes">
           <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">Todos</button>
           <button class="filter-btn" type="button" data-filter="internet" aria-pressed="false">Solo internet</button>
@@ -162,7 +220,7 @@
 
         <p class="sr-only" id="planStatus" role="status" aria-live="polite"></p>
 
-        <div class="plans-grid">
+        <div class="plans-grid" role="group" aria-label="Planes disponibles" tabindex="0">
           <article class="plan-card" data-type="internet" data-plan="Plan S/ 50">
             <div class="plan-top">
               <strong>Solo internet</strong>
@@ -543,7 +601,7 @@
           <h2 id="reviewsTitle">Hogares que ya viven la experiencia Connect Star</h2>
         </div>
 
-        <div class="reviews-grid">
+        <div class="reviews-grid" role="group" aria-label="Opiniones de clientes" tabindex="0">
           <blockquote class="review-card">
             <div class="stars" role="img" aria-label="5 de 5 estrellas">★★★★★</div>
             <p>
@@ -586,6 +644,7 @@
             </footer>
           </blockquote>
         </div>
+        <div class="review-dots" role="group" aria-label="Ir a una opinión"></div>
       </section>
 
       <!-- ============ CONTACTO ============ -->
@@ -655,8 +714,8 @@
             </select>
             <small id="planHelp">El plan de 500 Mbps + TV · S/100 es el recomendado.</small>
           </label>
-          <label class="check-row">
-            <input type="checkbox" name="privacidad" required />
+          <label class="check-row" for="privacidad">
+            <input type="checkbox" id="privacidad" name="privacidad" required />
             <span>Acepto ser contactado por Connect Star para validar cobertura.</span>
           </label>
           <noscript><a href="https://wa.me/51967967540">Enviar por WhatsApp</a></noscript>
@@ -722,6 +781,7 @@
     </main>
 
     <footer class="site-footer">
+      <div class="saludo" aria-hidden="true" hidden></div>
       <div class="footer-brand">
         <img src="./assets/connect-star-logo.webp?v=20261213a" alt="Connect Star" width="180" height="161" />
         <p>Internet 100% fibra óptica para hogares conectados.</p>
@@ -759,6 +819,5 @@
       </a>
     </nav>
 
-    <script src="./script.js?v=20261213a" defer></script>
   </body>
 </html>

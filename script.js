@@ -1,14 +1,12 @@
 const WHATSAPP_NUMBER = "51967967540";
 
-/* ---------- Promo estacional (franja superior) ----------
-   Para cambiar la franja edita SOLO el texto entre comillas de PROMO_ESTACIONAL.
-   Ejemplos: "Navidad Connect Star: instalación gratis hasta el 31 de diciembre"
-             "Fiestas Patrias: primer mes a mitad de precio"
-   Si la dejas vacía ("") la franja desaparece de la página.
-   El botón de la franja abre WhatsApp citando ese mismo texto.
-   Para cambiar la promo fija de 1000 Mbps o los planes, edita las tarjetas de index.html. */
+// Edita el texto en un solo lugar. Una cadena vacía oculta la oferta.
 const PROMO_ESTACIONAL = "Navidad Connect Star: instalación gratis hasta el 31 de diciembre";
 
+const TEMPORADA = { nombre: "navidad", hasta: "2026-12-31" };
+const finTemporada = Date.parse(TEMPORADA.hasta + "T23:59:59.999-05:00");
+const vista = new URLSearchParams(window.location.search).get("temporada");
+const root = document.documentElement;
 const qs = (selector, scope = document) => scope.querySelector(selector);
 const qsa = (selector, scope = document) => [...scope.querySelectorAll(selector)];
 /* Se consulta en vivo (no una sola vez): el sistema puede cambiar la preferencia con la página abierta. */
@@ -19,21 +17,49 @@ const openWhatsApp = (text) => {
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
 };
 
-/* ---------- Franja de promo estacional ---------- */
-
+// Se ejecuta tras la franja, antes de analizar el resto de la página.
 const promoStrip = qs("#promoEstacional");
-if (promoStrip) {
-  const promoText = PROMO_ESTACIONAL.trim();
-  if (promoText) {
-    qs(".promo-text", promoStrip).textContent = promoText;
-    qs("#promoEstacionalBtn").addEventListener("click", () =>
-      openWhatsApp(`Hola Connect Star, vi la promoción "${promoText}" y quiero aprovecharla. ¿Validamos cobertura?`)
-    );
-    promoStrip.hidden = false;
-  } else {
-    promoStrip.remove();
+const promoText = PROMO_ESTACIONAL.trim();
+let refreshCanvas;
+const refreshSeason = () => {
+  const previous = root.getAttribute("data-temporada");
+  const active = vista === "navidad" || (vista !== "off" &&
+    TEMPORADA.nombre === "navidad" && Date.now() <= finTemporada);
+  if (active) root.setAttribute("data-temporada", "navidad");
+  else root.removeAttribute("data-temporada");
+  if (previous && !active) refreshCanvas?.();
+  promoStrip.hidden = !active || !promoText;
+  const badge = qs(".promo-insignia");
+  if (badge) {
+    badge.hidden = promoStrip.hidden;
+    qs("strong", badge).textContent = active ? "Promo Navidad" : "";
+    qs("span", badge).textContent = active ? promoText.replace(/^Navidad Connect Star:\s*/, "") : "";
   }
+  qsa(".guirnalda, .saludo").forEach(el => { el.hidden = !active; });
+};
+qs(".promo-text", promoStrip).textContent = promoText;
+qs("#promoEstacionalBtn").addEventListener("click", () => {
+  refreshSeason();
+  if (!promoStrip.hidden) {
+    openWhatsApp(`Hola Connect Star, vi la promoción "${promoText}" y quiero aprovecharla. ¿Validamos cobertura?`);
+  }
+});
+// También caduca si la pestaña queda abierta al cambiar de año.
+function watchExpiry() {
+  refreshSeason();
+  const remaining = finTemporada + 1 - Date.now();
+  if (remaining > 0) setTimeout(watchExpiry, Math.min(remaining, 2147483647));
 }
+if (vista !== "navidad" && vista !== "off" && Date.now() <= finTemporada) {
+  watchExpiry();
+  document.addEventListener("visibilitychange", refreshSeason);
+  window.addEventListener("pageshow", refreshSeason);
+} else {
+  refreshSeason();
+}
+
+function initLanding() {
+refreshSeason();
 
 /* ---------- Menú móvil ---------- */
 
@@ -87,46 +113,83 @@ const syncMobileBar = () => {
   mobileBar.classList.toggle("contextual", visible);
 };
 
-const indicators = planCards.map((card) => {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.setAttribute("aria-label", "Ver " + card.dataset.plan);
-  button.addEventListener("click", () => {
-    rail.scrollTo({
-      left: rail.scrollLeft + card.getBoundingClientRect().left + card.offsetWidth / 2 - innerWidth / 2,
-      behavior: motionQuery.matches ? "instant" : "smooth",
-    });
-  });
-  dots.append(button);
-  return button;
-});
-
-const syncDots = () => {
-  if (!mobile.matches) return;
-  let nearest = Infinity;
-  let active = 0;
-  planCards.forEach((card, i) => {
-    if (card.hidden) return;
+// El centro se calcula respecto del carrusel, incluso si la ventana tiene barra de desplazamiento.
+function carousel(track, controls, cards, label) {
+  const center = () => {
+    const box = track.getBoundingClientRect();
+    return box.left + box.width / 2;
+  };
+  const offset = (card, axis) => {
     const box = card.getBoundingClientRect();
-    const distance = Math.abs(box.left + box.width / 2 - innerWidth / 2);
-    if (distance < nearest) {
-      nearest = distance;
-      active = i;
-    }
+    return box.left + box.width / 2 - axis;
+  };
+  let current = 0;
+  const move = (index, instant = false) => {
+    if (!mobile.matches || cards[index].hidden) return;
+    const left = track.scrollLeft + offset(cards[index], center());
+    if (instant || motionQuery.matches) track.scrollLeft = left;
+    else track.scrollTo({ left, behavior: "smooth" });
+  };
+  const buttons = cards.map((card, i) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", label(card, i));
+    button.addEventListener("click", () => move(i));
+    controls.append(button);
+    return button;
   });
-  indicators.forEach((button, i) => {
-    if (i === active) button.setAttribute("aria-current", "true");
-    else button.removeAttribute("aria-current");
+  const sync = () => {
+    if (!mobile.matches) return;
+    const axis = center();
+    let nearest = Infinity;
+    cards.forEach((card, i) => {
+      if (card.hidden) return;
+      const distance = Math.abs(offset(card, axis));
+      if (distance < nearest) {
+        nearest = distance;
+        current = i;
+      }
+    });
+    buttons.forEach((button, i) => {
+      if (i === current) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    });
+  };
+  const reset = () => {
+    const recommended = cards.findIndex(card => !card.hidden && card.classList.contains("featured"));
+    move(recommended >= 0 ? recommended : cards.findIndex(card => !card.hidden), true);
+    sync();
+  };
+  track.addEventListener("scroll", sync, { passive: true });
+  track.addEventListener("keydown", event => {
+    if (!mobile.matches || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    const step = event.key === "ArrowLeft" ? -1 : 1;
+    let next = current + step;
+    while (cards[next]?.hidden) next += step;
+    if (!cards[next]) return;
+    if (event.target !== track) qs(".btn-plan", cards[next])?.focus({ preventScroll: true });
+    move(next);
   });
+  cards.forEach((card, i) => {
+    qs(".btn-plan", card)?.addEventListener("focus", () => move(i, true));
+  });
+  mobile.addEventListener("change", reset);
+  window.addEventListener("resize", sync);
+  reset();
+  return { buttons, reset };
+}
+
+const plans = carousel(rail, dots, planCards, card => "Ver " + card.dataset.plan);
+carousel(qs(".reviews-grid"), qs(".review-dots"), qsa(".review-card"), (_, i) => "Ver opinión " + (i + 1));
+window.addEventListener("resize", syncMobileBar);
+
+// Incluso en navegadores sin :has(), el teclado deja libre el formulario.
+const trackFormFocus = () => {
+  mobileBar.classList.toggle("editing", !!document.activeElement?.closest("form input, form select, form textarea"));
 };
-rail.addEventListener("scroll", syncDots, { passive: true });
-window.addEventListener("resize", () => { syncDots(); syncMobileBar(); });
-planCards.forEach((card, i) => {
-  qs(".btn-plan", card).addEventListener("focus", () => {
-    if (mobile.matches) indicators[i].click();
-  });
-});
-syncDots();
+document.addEventListener("focusin", trackFormFocus);
+document.addEventListener("focusout", () => requestAnimationFrame(trackFormFocus));
 
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
@@ -138,7 +201,7 @@ filterButtons.forEach((button) => {
     let shown = 0;
     planCards.forEach((card, i) => {
       const visible = filter === "all" || card.dataset.type === filter;
-      card.hidden = indicators[i].hidden = !visible;
+      card.hidden = plans.buttons[i].hidden = !visible;
       if (!visible) return;
       if (!motionQuery.matches && card.animate) {
         card.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }],
@@ -148,8 +211,7 @@ filterButtons.forEach((button) => {
     });
     dots.hidden = shown <= 1;
     planStatus.textContent = `Mostrando ${shown} ${shown === 1 ? "plan" : "planes"}`;
-    rail.scrollLeft = 0;
-    syncDots();
+    plans.reset();
     syncMobileBar();
   });
 });
@@ -346,7 +408,9 @@ const pause = qs("#heroPause");
 const ctx = canvas.getContext("2d");
 
 if (ctx) {
-  const colors = ["#fa66ed", "#ab8cff", "#57eaff", "#cdfdff"];
+  const colors = ["#ae8cff", "#fa77df", "#57eaff", "#cdfdff"];
+  const scene = qs(".hero-photo");
+  const facts = qs(".hero-facts");
   const stars = Array.from({ length: 84 }, (_, i) => ({
     x: Math.random(), y: Math.random() * .78, phase: i * 2.4, size: Math.random() + .4,
   }));
@@ -354,14 +418,15 @@ if (ctx) {
     phase: i * 1.61, speed: .07 + (i % 5) * .012, depth: (i % 7) / 7,
   }));
   let low = navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4;
-  let width, height, ink, beam, frame, last = 0, time = 0, slow = 0;
+  let width, height, horizon, ink, beam, frame, last = 0, time = 0, slow = 0;
   let inView = false, paused = false;
   let px = 0, py = 0, aimX = 0, aimY = 0;
 
   const size = () => {
     width = hero.clientWidth;
     height = hero.clientHeight;
-    const ratio = Math.min(devicePixelRatio, low ? 1 : 1.5, (low ? 1152 : 2048) / width);
+    horizon = height - facts.offsetHeight - (mobile.matches ? 52 : 92);
+    const ratio = Math.min(devicePixelRatio, low || mobile.matches ? 1 : 1.5, (low ? 1152 : 2048) / width);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -377,6 +442,45 @@ if (ctx) {
     draw();
   };
 
+  // Las partículas comparten reloj, lienzo y pausa con la fibra.
+  const sparkle = (x, y, r) => {
+    ctx.fillRect(x - r, y - .65, 2 * r, 1.3);
+    ctx.fillRect(x - .65, y - r * 1.4, 1.3, 2.8 * r);
+  };
+  const drawChristmas = () => {
+    const narrow = mobile.matches;
+    const sky = Math.max(1, horizon);
+    const n = low ? 14 : narrow ? 24 : 48;
+    ctx.fillStyle = "#ffda86";
+    for (let i = 0; i < n; i++) {
+      const {x, y, size, phase} = stars[i];
+      const drift = (y + time * (.02 + size * .016)) % 1;
+      const left = x * width + 9 * Math.sin(time * .6 + phase) + px * 2;
+      const top = drift * sky + py;
+      const glint = .5 + .5 * Math.sin(time * 1.7 + phase);
+      ctx.globalAlpha = (.24 + .64 * glint) * Math.sin(drift * Math.PI);
+      if (i % 5 === 0) sparkle(left, top, (1 + glint * 2.4) * size);
+      else ctx.fillRect(left, top, size * 1.6, size * 1.6);
+    }
+    const t = (time + .3) % 7;
+    if (t >= 1.25) return;
+    const x = width * (.96 - t * (narrow ? .54 : .3));
+    const y = sky * ((narrow ? .42 : .06) + t * .21);
+    const fade = Math.sin(t * Math.PI / 1.25);
+    ctx.strokeStyle = "#ffe9ad";
+    ctx.lineWidth = 1.25;
+    for (let i = 0; i < 12; i++) {
+      const dx = width * (narrow ? .016 : .008), dy = sky * .006;
+      ctx.globalAlpha = fade * (1 - i / 12);
+      ctx.beginPath();
+      ctx.moveTo(x + i * dx, y - i * dy);
+      ctx.lineTo(x + (i + 1) * dx, y - (i + 1) * dy);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = fade;
+    sparkle(x, y, 4);
+  };
+
   const draw = () => {
     ctx.clearRect(0, 0, width, height);
     if (motionQuery.matches) return;
@@ -387,9 +491,10 @@ if (ctx) {
       ctx.fillStyle = colors[i % 4];
       ctx.fillRect(s.x * width + px * s.size, s.y * height + py * s.size, s.size, s.size);
     }
-    const base = height - (mobile.matches ? 188 : 170);
+    if (root.getAttribute("data-temporada") === "navidad") drawChristmas();
+    const base = horizon;
     const amplitude = Math.min(width * .052, 72);
-    for (let i = 0; i < (low ? 10 : strands.length); i++) {
+    for (let i = 0; i < (low ? 8 : mobile.matches ? 13 : strands.length); i++) {
       const { phase, speed, depth } = strands[i];
       const wave = (t) => base + py * depth +
         amplitude * (.47 * Math.sin(7 * t + .55 * Math.cos(phase + time * .48) + time * .32) +
@@ -417,17 +522,28 @@ if (ctx) {
   const tick = (now) => {
     frame = requestAnimationFrame(tick);
     const dt = now - last;
-    if (dt < (low ? 40 : 1000 / 36)) return;
-    if (!low && dt > 54 && ++slow > 14) { low = true; size(); }
+    if (dt < 15) return;
+    if (!low) {
+      slow = dt > 30 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow > 12) { low = true; size(); }
+    }
     last = now;
     time += Math.min(dt, 80) / 1000;
+    const moved = Math.abs(aimX - px) + Math.abs(aimY - py) > .1;
     px += (aimX - px) * .07;
     py += (aimY - py) * .07;
+    if (moved) scene.style.translate = `${-px * .55}px ${-py * .5}px`;
     draw();
   };
   const sync = () => {
     cancelAnimationFrame(frame);
-    if (motionQuery.matches) return ctx.clearRect(0, 0, canvas.width, canvas.height);
+    root.classList.toggle("motion-paused", paused);
+    hero.classList.toggle("animating", inView && !document.hidden && !paused && !motionQuery.matches);
+    if (motionQuery.matches) {
+      scene.style.translate = "";
+      aimX = aimY = px = py = 0;
+      return ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
     if (inView && !document.hidden && !paused) {
       last = performance.now();
       frame = requestAnimationFrame(tick);
@@ -447,6 +563,7 @@ if (ctx) {
   hero.addEventListener("pointerleave", () => { aimX = aimY = 0; });
   document.addEventListener("visibilitychange", sync);
   onMotionChange(sync);
+  refreshCanvas = draw;
   size();
   new ResizeObserver(size).observe(hero);
   if ("IntersectionObserver" in window) {
@@ -463,16 +580,31 @@ if (ctx) {
 /* Los valores reales y el contenido están presentes desde el HTML. */
 const count = (element) => {
   const target = Number(element.textContent);
-  const start = performance.now();
-  const step = (now) => {
-    const fraction = motionQuery.matches ? 1 : Math.max(0, Math.min(1, (now - start) / 620));
-    element.textContent = String(Math.round(target * (1 - (1 - fraction) ** 3))).padStart(3, "\u2007");
-    if (fraction < 1) requestAnimationFrame(step);
+  if (!element.animate || !Number.isFinite(target)) return;
+  // El valor accesible no cambia. Solo se desplaza una tira visual de cifras.
+  const roll = document.createElement("span");
+  roll.className = "count-roll";
+  roll.setAttribute("aria-hidden", "true");
+  roll.textContent = Array.from({ length: 13 }, (_, i) => Math.round(target * i / 12)).join("\n");
+  element.append(roll);
+  element.classList.add("counting");
+  const animation = roll.animate([{ transform: "translateY(0)" }, { transform: "translateY(-12em)" }],
+    { duration: 630, easing: "cubic-bezier(.2,.6,.3,1)", fill: "forwards" });
+  const reset = () => {
+    roll.remove();
+    element.classList.remove("counting");
+    motionQuery.removeEventListener?.("change", cancel);
   };
-  requestAnimationFrame(step);
+  const cancel = () => animation.cancel();
+  animation.onfinish = animation.oncancel = reset;
+  onMotionChange(cancel);
 };
 
 if ("IntersectionObserver" in window) {
+  const orbit = new IntersectionObserver(([entry]) => {
+    entry.target.classList.toggle("in-view", entry.isIntersecting);
+  });
+  orbit.observe(qs(".plan-card.featured"));
   const enter = new IntersectionObserver((entries) => {
     let delay = 0;
     entries.forEach((entry) => {
@@ -492,7 +624,7 @@ if ("IntersectionObserver" in window) {
 
 /* Respuesta al puntero y a la pulsación. */
 const magnet = qs(".hero-actions .btn-wa");
-[magnet, ...planCards].forEach((item) => {
+[magnet, ...planCards, ...qsa(".review-card")].forEach((item) => {
   if (item !== magnet) {
     const light = document.createElement("span");
     light.className = "plan-light";
@@ -728,4 +860,10 @@ onScroll();
 backTop?.addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: motionQuery.matches ? "auto" : "smooth" });
 });
+}
 
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initLanding, { once: true });
+} else {
+  initLanding();
+}

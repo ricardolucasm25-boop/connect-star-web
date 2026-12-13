@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1200" viewBox="0 0 1600 1200">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#fffbc8"/><stop offset=".22" stop-color="#ffcd62" stop-opacity=".86"/>
+      <stop offset=".52" stop-color="#ff9a30" stop-opacity=".28"/><stop offset="1" stop-color="#ff9344" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="oro" x2=".42" y2="1">
+      <stop stop-color="#fffce7"/><stop offset=".44" stop-color="#ffe68e"/>
+      <stop offset=".66" stop-color="#ffad34"/><stop offset="1" stop-color="#ffefaa"/>
+    </linearGradient>
+    <g id="foco">
+      <circle r="22" fill="url(#halo)" opacity=".88"/>
+      <circle r="6" fill="#ffd16b"/><circle r="3.8" fill="#fffde1"/>
+    </g>
+    <g id="tramo">
+      <path d="M0 0Q57 32 114 0" fill="none" stroke="#ffda88" stroke-opacity=".7" stroke-width="2"/>
+      <use xlink:href="#foco"/><use xlink:href="#foco" x="28" y="12"/>
+      <use xlink:href="#foco" x="57" y="16"/><use xlink:href="#foco" x="86" y="12"/>
+    </g>
+    <g id="alero">
+      <use xlink:href="#tramo"/><use xlink:href="#tramo" x="114"/>
+      <use xlink:href="#tramo" x="228"/><use xlink:href="#tramo" x="342"/>
+      <use xlink:href="#foco" x="456"/>
+    </g>
+    <g id="chispa">
+      <path fill="#fff7cf" d="M0-18Q1-1 13 0Q1 2 0 18Q-1 1-13 0Q-1-1 0-18"/>
+    </g>
+  </defs>
+  <use xlink:href="#alero" transform="matrix(-.95 .31 0 1 850 315)"/>
+  <use xlink:href="#alero" transform="matrix(1.01 .29 0 1 850 315)"/>
+  <g opacity=".88">
+    <use xlink:href="#alero" transform="matrix(-1.32 .248 0 .82 850 551)"/>
+    <use xlink:href="#alero" transform="matrix(1.13 .19 0 .82 850 551)"/>
+  </g>
+  <g transform="translate(850 270)">
+    <circle r="136" fill="url(#halo)"/>
+    <path d="M-174 0L-12-4 0-45 10-4 174 0 10 5 0 88-8 4Z" fill="#ffebae" opacity=".6"/>
+    <path d="M0-54 14-15 56-14 23 10 35 48 0 25-35 48-23 10-56-14-14-15Z" fill="url(#oro)" stroke="#fff5c3" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M0 0V-54L14-15ZM0 0 56-14 23 10ZM0 0 35 48 0 25ZM0 0-35 48-23 10ZM0 0-56-14-14-15Z" fill="#ce6624" opacity=".44"/>
+    <use xlink:href="#chispa" transform="scale(1.9)"/>
+    <use xlink:href="#chispa" x="-75" y="-31"/><use xlink:href="#chispa" x="84" y="18"/>
+  </g>
+</svg>
