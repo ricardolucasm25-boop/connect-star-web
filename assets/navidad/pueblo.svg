@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="96" viewBox="0 0 720 96">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#524b94"/><stop offset="1" stop-color="#14142e"/>
+    </linearGradient>
+    <g id="casa">
+      <path fill="#151733" d="M0 0v-20l18-16 17 16V0z"/>
+      <path fill="#262542" d="M35 0v-20L18-36h25v-6h6v7l14 15V0z"/>
+      <path stroke="#b7abf5" stroke-width="2" fill="none" d="m-2-19 20-18h31l16 18"/>
+      <path stroke="#ffda86" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round" fill="none" d="m0-18 18-16 17 16h26"/>
+      <path fill="#ffe19b" d="M6-14h6v7H6zm16 0h6v7h-6zm20 0h4v7h-4zm8 0h4v7h-4z"/>
+      <circle fill="#79eeff" cx="18" cy="-23" r="2"/>
+    </g>
+    <g id="pino">
+      <path fill="#0c2631" stroke="#398381" d="M-4 0v-6h-12l9-13h-6l10-14h-5l8-18 9 18H4l9 14H7l9 13H4v6z"/>
+      <path stroke="#ffda86" stroke-width="2.8" stroke-linecap="round" stroke-dasharray=".4 6" d="M-4-31 5-36M-7-19 8-27M-11-8 11-17"/>
+    </g>
+    <g id="barrio">
+      <use href="#pino" x="16"/><use href="#casa" x="37"/>
+      <use href="#pino" x="115"/><use href="#pino" transform="translate(133 0) scale(.65)"/>
+      <use href="#casa" transform="translate(146 0) scale(1.25)"/>
+      <use href="#pino" transform="translate(246 0) scale(1.3)"/>
+      <use href="#casa" x="268"/><use href="#pino" transform="translate(342 0) scale(.68)"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 95V75l80-36 28 9 70-30 101 40 33-10 48 19 55-29 48 11 86-36 83 39 25-8 63 31v20z"/>
+  <use href="#barrio" y="92"/><use href="#barrio" transform="translate(720 92) scale(-1 1)"/>
+  <path stroke="#050616" stroke-width="7" d="M0 93h720"/>
+  <path fill="#ffda86" d="m360 7 4 11 12 1-10 7 3 11-9-6-10 6 4-11-10-7 12-1Z"/>
+  <path fill="#fff3cb" d="M360 7v15l-16-3 12-1zm0 15 16-3-10 7zm0 0v9l-10 6z"/>
+  <path fill="#79eeff" d="m322 23 2 5 5 2-5 2-2 5-2-5-5-2 5-2zm76-13 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+</svg>

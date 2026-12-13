@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+  <defs>
+    <g id="p" fill="none" stroke-linecap="round">
+      <path stroke="#236457" stroke-width="3" d="M1 1Q19 6 38 1"/>
+      <path stroke="#50a887" stroke-width="1.6" d="M1 1l11 7M9 3l11 6M16 3l11 5M24 3l10 3M31 2l10 2"/>
+      <path stroke="#82dcc2" d="M8 3 18 0m-2 3 11-3m-3 3 10-3"/>
+    </g>
+    <radialGradient id="l">
+      <stop stop-color="#fff0a2"/><stop offset="1" stop-color="#ffca6100"/>
+    </radialGradient>
+    <g id="f"><circle r="7" fill="url(#l)"/><circle r="2.4" fill="#fff5b1"/></g>
+  </defs>
+  <use href="#p" x="8" y="3"/><use href="#p" x="36" y="2"/>
+  <use href="#p" transform="translate(12 7) rotate(90)"/><use href="#p" transform="translate(11 36) rotate(90)"/>
+  <path d="M6 65Q2 47 8 33T8 10Q20 3 35 7T66 5" stroke="#f3c879" stroke-width=".9" fill="none"/>
+  <use href="#f" x="6" y="55"/><use href="#f" x="10" y="25"/>
+  <use href="#f" x="25" y="6"/><use href="#f" x="59" y="7"/>
+  <circle cx="9" cy="10" r="4" fill="#ff6871"/><circle cx="8" cy="9" r="1.4" fill="#ffd3ac"/>
+</svg>

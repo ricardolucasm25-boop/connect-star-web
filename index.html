@@ -26,7 +26,7 @@
       .btn-plan {display:none!important}
       .main-nav {order:2;width:100%;display:flex!important;position:static!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center}
     </style></noscript>
-    <link rel="stylesheet" href="./styles.css?v=20261213b" />
+    <link rel="stylesheet" href="./styles.css?v=20261213d" />
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -146,9 +146,12 @@
       </button>
     </div>
 
-    <script src="./script.js?v=20261213b"></script>
+    <script src="./script.js?v=20261213d"></script>
     <header class="site-header">
-      <div class="guirnalda" hidden aria-hidden="true"></div>
+      <div class="guirnalda" hidden aria-hidden="true">
+        <i class="esfera"></i><i class="campana"></i><i class="lucero"></i>
+        <i class="esfera"></i><i class="lucero"></i><i class="campana"></i>
+      </div>
       <div class="progress" aria-hidden="true"></div>
       <div class="nav-shell">
         <a class="brand" href="#inicio">
@@ -211,7 +214,7 @@
           </p>
         </div>
 
-        <div class="promo-insignia" hidden><strong></strong><span></span></div>
+        <div class="promo-insignia" hidden><strong></strong><span></span><small class="countdown"></small></div>
         <div class="plan-controls" role="group" aria-label="Filtro de planes">
           <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">Todos</button>
           <button class="filter-btn" type="button" data-filter="internet" aria-pressed="false">Solo internet</button>
@@ -276,6 +279,7 @@
           </article>
 
           <article class="plan-card featured" data-type="tv" data-plan="Plan recomendado S/ 100">
+            <i class="pine-frame" aria-hidden="true"></i>
             <div class="plan-ribbon"><svg class="ico i-star" aria-hidden="true"><use href="#i-star"/></svg> Recomendado</div>
             <div class="plan-top">
               <strong>Internet + TV</strong>
@@ -471,7 +475,10 @@
               Tu velocidad actual:
               <strong><span id="curSpeed">30</span> Mbps</strong>
             </label>
-            <input id="speedRange" type="range" min="5" max="200" step="5" value="30" aria-label="Tu velocidad actual en megabits" />
+            <div class="speed-slider">
+              <div class="speed-bubble" aria-hidden="true"></div>
+              <input id="speedRange" type="range" min="5" max="200" step="5" value="30" aria-label="Tu velocidad actual en megabits" />
+            </div>
             <div class="range-marks" aria-hidden="true"><span>5</span><span>100</span><span>200 Mbps</span></div>
 
             <div class="compare-vs" aria-hidden="true">
@@ -800,10 +807,6 @@
       </p>
     </footer>
 
-    <button class="back-top" id="backTop" type="button" aria-label="Volver arriba">
-      <svg class="ico i-arrow-up" aria-hidden="true"><use href="#i-arrow-up"/></svg>
-    </button>
-
     <nav class="mobile-bar" aria-label="Acciones rápidas">
       <a href="#planes">
         <svg class="ico i-layout-grid" aria-hidden="true"><use href="#i-layout-grid"/></svg>
@@ -817,6 +820,9 @@
         <svg class="ico-wa" aria-hidden="true"><use href="#wa-ico"></use></svg>
         WhatsApp
       </a>
+      <button class="back-top" id="backTop" type="button" aria-label="Volver arriba">
+        <svg class="ico i-arrow-up" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+      </button>
     </nav>
 
   </body>
