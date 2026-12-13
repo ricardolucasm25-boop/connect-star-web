@@ -15,10 +15,6 @@ const qsa = (selector, scope = document) => [...scope.querySelectorAll(selector)
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 const onMotionChange = (handler) => motionQuery.addEventListener?.("change", handler);
 
-if (window.lucide) {
-  window.lucide.createIcons();
-}
-
 const openWhatsApp = (text) => {
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
 };
@@ -43,28 +39,11 @@ if (promoStrip) {
 
 const header = qs(".site-header");
 const navToggle = qs(".nav-toggle");
-const mainNav = qs(".main-nav");
-
-/* La cabecera es pegajosa y su altura depende de la franja (0, 1 o 2 líneas):
-   el scroll-padding de las anclas sigue la altura real para que las secciones no queden tapadas. */
-if (header) {
-  const syncScrollPadding = () => {
-    document.documentElement.style.scrollPaddingTop = `${header.offsetHeight + 16}px`;
-  };
-  syncScrollPadding();
-  new ResizeObserver(syncScrollPadding).observe(header);
-}
 
 const setMenu = (isOpen) => {
   header.classList.toggle("is-open", isOpen);
   navToggle?.setAttribute("aria-expanded", String(isOpen));
   navToggle?.setAttribute("aria-label", isOpen ? "Cerrar menú" : "Abrir menú");
-
-  /* scrollHeight es la altura natural del contenido aunque max-height lo esté recortando.
-     offsetHeight se leía al inicio de la transición (max-height: 0) y dejaba el menú en 35 px. */
-  if (isOpen && mainNav) {
-    header.style.setProperty("--mobile-nav-height", `${mainNav.scrollHeight + 2}px`);
-  }
 };
 
 navToggle?.addEventListener("click", () => setMenu(!header.classList.contains("is-open")));
@@ -76,7 +55,7 @@ header?.addEventListener("keydown", (event) => {
   }
 });
 
-qsa(".main-nav a, .header-cta").forEach((link) => {
+qsa(".main-nav a, .header-phone").forEach((link) => {
   link.addEventListener("click", () => setMenu(false));
 });
 
@@ -89,22 +68,65 @@ document.addEventListener("focusin", (event) => {
 });
 window.matchMedia("(min-width: 961px)").addEventListener("change", () => setMenu(false));
 
-// La barra móvil acompaña el scroll después de las acciones principales del hero.
-const mobileBar = qs(".mobile-bar");
-const heroActions = qs(".hero-actions");
-if (mobileBar && heroActions && "IntersectionObserver" in window) {
-  new IntersectionObserver(([entry]) => {
-    mobileBar.classList.toggle("is-visible", !entry.isIntersecting && entry.boundingClientRect.bottom < 0);
-  }).observe(heroActions);
-} else {
-  mobileBar?.classList.add("is-visible");
-}
-
-/* ---------- Filtro de planes ---------- */
-
+/* El carrusel utiliza desplazamiento nativo. Los indicadores también funcionan con teclado. */
+const rail = qs(".plans-grid");
+const dots = qs(".plan-dots");
 const planCards = qsa(".plan-card");
 const filterButtons = qsa(".filter-btn");
 const planStatus = qs("#planStatus");
+const mobile = window.matchMedia("(max-width: 740px)");
+const mobileBar = qs(".mobile-bar");
+const contextual = qsa("main .btn-wa:not(.hero-actions .btn), .client-actions");
+
+const syncMobileBar = () => {
+  if (!mobile.matches) return;
+  const visible = contextual.some((action) => {
+    const box = action.getBoundingClientRect();
+    return box.width && box.bottom > 54 && box.top < innerHeight && box.right > 0 && box.left < innerWidth;
+  });
+  mobileBar.classList.toggle("contextual", visible);
+};
+
+const indicators = planCards.map((card) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.setAttribute("aria-label", "Ver " + card.dataset.plan);
+  button.addEventListener("click", () => {
+    rail.scrollTo({
+      left: rail.scrollLeft + card.getBoundingClientRect().left + card.offsetWidth / 2 - innerWidth / 2,
+      behavior: motionQuery.matches ? "instant" : "smooth",
+    });
+  });
+  dots.append(button);
+  return button;
+});
+
+const syncDots = () => {
+  if (!mobile.matches) return;
+  let nearest = Infinity;
+  let active = 0;
+  planCards.forEach((card, i) => {
+    if (card.hidden) return;
+    const box = card.getBoundingClientRect();
+    const distance = Math.abs(box.left + box.width / 2 - innerWidth / 2);
+    if (distance < nearest) {
+      nearest = distance;
+      active = i;
+    }
+  });
+  indicators.forEach((button, i) => {
+    if (i === active) button.setAttribute("aria-current", "true");
+    else button.removeAttribute("aria-current");
+  });
+};
+rail.addEventListener("scroll", syncDots, { passive: true });
+window.addEventListener("resize", () => { syncDots(); syncMobileBar(); });
+planCards.forEach((card, i) => {
+  qs(".btn-plan", card).addEventListener("focus", () => {
+    if (mobile.matches) indicators[i].click();
+  });
+});
+syncDots();
 
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
@@ -113,40 +135,22 @@ filterButtons.forEach((button) => {
       item.classList.toggle("is-active", item === button);
       item.setAttribute("aria-pressed", String(item === button));
     });
-
     let shown = 0;
-    planCards.forEach((card) => {
-      const shouldShow = filter === "all" || card.dataset.type === filter;
-      card.classList.toggle("is-hidden", !shouldShow);
-      if (shouldShow) shown += 1;
+    planCards.forEach((card, i) => {
+      const visible = filter === "all" || card.dataset.type === filter;
+      card.hidden = indicators[i].hidden = !visible;
+      if (!visible) return;
+      if (!motionQuery.matches && card.animate) {
+        card.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }],
+          { duration: 330, delay: 45 * shown, fill: "backwards", easing: "ease-out" });
+      }
+      shown++;
     });
-    if (planStatus) planStatus.textContent = `Mostrando ${shown} ${shown === 1 ? "plan" : "planes"}`;
-  });
-});
-
-const selectPlan = (planName) => {
-  // Un enlace a un plan también debe funcionar si el filtro lo había ocultado.
-  qs('[data-filter="all"]')?.click();
-  planCards.forEach((card) => {
-    const isMatch = card.dataset.plan === planName;
-    card.classList.toggle("is-selected", isMatch);
-
-    if (isMatch) {
-      card.scrollIntoView({ behavior: motionQuery.matches ? "auto" : "smooth", block: "center" });
-    }
-  });
-
-  window.setTimeout(() => {
-    planCards.forEach((card) => card.classList.remove("is-selected"));
-  }, 1800);
-};
-
-qsa("[data-plan-jump]").forEach((link) => {
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
-    const planName = link.dataset.planJump;
-    qs("#planes")?.scrollIntoView({ behavior: motionQuery.matches ? "auto" : "smooth" });
-    window.setTimeout(() => selectPlan(planName), motionQuery.matches ? 0 : 500);
+    dots.hidden = shown <= 1;
+    planStatus.textContent = `Mostrando ${shown} ${shown === 1 ? "plan" : "planes"}`;
+    rail.scrollLeft = 0;
+    syncDots();
+    syncMobileBar();
   });
 });
 
@@ -181,10 +185,9 @@ if (speedRange) {
   };
 
   const pop = (el) => {
+    if (motionQuery.matches) return;
     const target = el.closest("strong") || el;
-    target.classList.remove("pop");
-    void target.offsetWidth;
-    target.classList.add("pop");
+    target.animate?.([{ transform: "none" }, { transform: "scale(1.06)" }, { transform: "none" }], { duration: 280 });
   };
 
   const updateCompare = () => {
@@ -199,7 +202,7 @@ if (speedRange) {
     qs("#cmpGameNow").textContent = fmtTime(GAME_MB / current);
     qs("#cmpStreams").textContent = Math.floor(PLAN_MBPS / 25);
     qs("#cmpStreamsNow").textContent = Math.floor(current / 25);
-    qs("#barNow").style.width = `${Math.max(2, (current / PLAN_MBPS) * 100)}%`;
+    qs("#barNow").style.setProperty("--ratio", current / PLAN_MBPS);
 
     [qs("#cmpX"), qs("#cmpGame"), qs("#cmpStreams")].forEach(pop);
   };
@@ -242,6 +245,7 @@ if (lagArena) {
   });
 
   const record = (event) => {
+    if (!history.length) history.push({ t: 0, ...lastPos });
     const field = event.currentTarget;
     const rect = field.getBoundingClientRect();
     const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
@@ -274,6 +278,7 @@ if (lagArena) {
   };
   measure();
   window.addEventListener("resize", measure, { passive: true });
+  qs(".lag-demo").addEventListener("toggle", measure);
 
   const place = (dot, pos) => {
     dot.style.transform = `translate(${pos.x * fieldW}px, ${pos.y * fieldH}px)`;
@@ -334,299 +339,200 @@ if (lagArena) {
   applyLagMotion();
 }
 
-/* ---------- Animación de velocidad en el hero (haces de fibra) ---------- */
+/* La ilustración JPG queda completa aunque el navegador no ofrezca canvas. */
+const hero = qs(".hero-section");
+const canvas = qs(".hero-fx");
+const pause = qs("#heroPause");
+const ctx = canvas.getContext("2d");
 
-const heroFx = qs(".hero-fx");
-const heroPhoto = qs(".hero-photo");
-
-if (heroFx && heroPhoto) {
-  const ctx = heroFx.getContext("2d");
-  let W = 0;
-  let H = 0;
-  let DPR = 1;
-
-  const NODE = { x: 0.6, y: 0.4 };
-  const C = {
-    blue: [48, 160, 255],
-    cyan: [96, 255, 255],
-    lime: [192, 255, 16],
-    magenta: [224, 80, 255],
-  };
-
-  const inbound = [
-    { c: C.blue, p: [[-0.05, 0.6], [0.25, 0.72], [0.45, 0.3], [NODE.x, NODE.y]] },
-    { c: C.cyan, p: [[-0.05, 0.73], [0.3, 0.88], [0.48, 0.38], [NODE.x, NODE.y]] },
-    { c: C.lime, p: [[-0.05, 0.86], [0.34, 1.0], [0.5, 0.48], [NODE.x, NODE.y]] },
-    { c: C.magenta, p: [[-0.05, 0.99], [0.38, 1.1], [0.52, 0.58], [NODE.x, NODE.y]] },
-  ];
-  const outbound = [
-    { c: C.cyan, p: [[NODE.x, NODE.y], [0.74, 0.22], [0.9, 0.3], [1.06, 0.16]] },
-    { c: C.magenta, p: [[NODE.x, NODE.y], [0.76, 0.3], [0.9, 0.14], [1.06, 0.3]] },
-  ];
-  const streams = [...inbound, ...outbound];
-  const SAMPLES = 80;
-
-  const bezier = (p, t) => {
-    const u = 1 - t;
-    return [
-      u * u * u * p[0][0] + 3 * u * u * t * p[1][0] + 3 * u * t * t * p[2][0] + t * t * t * p[3][0],
-      u * u * u * p[0][1] + 3 * u * u * t * p[1][1] + 3 * u * t * t * p[2][1] + t * t * t * p[3][1],
-    ];
-  };
-
-  streams.forEach((s, si) => {
-    s.pts = [];
-    for (let i = 0; i <= SAMPLES; i += 1) s.pts.push(bezier(s.p, i / SAMPLES));
-    s.packets = Array.from({ length: 4 }, (_, i) => ({ t: (i / 4 + si * 0.05) % 1 }));
-  });
-
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  const palette = [C.cyan, C.magenta, C.blue, C.lime];
-  const bokeh = Array.from({ length: 10 }, () => ({
-    x: Math.random(), y: Math.random(), r: rnd(0.03, 0.07),
-    c: palette[Math.floor(Math.random() * 3)],
-    vx: rnd(-0.00004, 0.00004), vy: rnd(-0.00003, 0.00003), a: rnd(0.05, 0.14),
+if (ctx) {
+  const colors = ["#fa66ed", "#ab8cff", "#57eaff", "#cdfdff"];
+  const stars = Array.from({ length: 84 }, (_, i) => ({
+    x: Math.random(), y: Math.random() * .78, phase: i * 2.4, size: Math.random() + .4,
   }));
-  const sparks = Array.from({ length: 42 }, () => ({
-    x: Math.random(), y: Math.random(), ph: Math.random() * Math.PI * 2,
-    c: palette[Math.floor(Math.random() * 4)],
+  const strands = Array.from({ length: 24 }, (_, i) => ({
+    phase: i * 1.61, speed: .07 + (i % 5) * .012, depth: (i % 7) / 7,
   }));
+  let low = navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4;
+  let width, height, ink, beam, frame, last = 0, time = 0, slow = 0;
+  let inView = false, paused = false;
+  let px = 0, py = 0, aimX = 0, aimY = 0;
 
-  const glowCache = new Map();
-  const glowFor = (rgb) => {
-    const k = rgb.join();
-    if (!glowCache.has(k)) {
-      const s = 64;
-      const cv = document.createElement("canvas");
-      cv.width = s;
-      cv.height = s;
-      const g = cv.getContext("2d");
-      const rg = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-      rg.addColorStop(0, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.95)`);
-      rg.addColorStop(0.4, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.32)`);
-      rg.addColorStop(1, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
-      g.fillStyle = rg;
-      g.fillRect(0, 0, s, s);
-      glowCache.set(k, cv);
-    }
-    return glowCache.get(k);
+  const size = () => {
+    width = hero.clientWidth;
+    height = hero.clientHeight;
+    const ratio = Math.min(devicePixelRatio, low ? 1 : 1.5, (low ? 1152 : 2048) / width);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ink = ctx.createLinearGradient(0, 0, width, 0);
+    ink.addColorStop(0, colors[0]);
+    ink.addColorStop(.42, colors[1]);
+    ink.addColorStop(.78, colors[2]);
+    ink.addColorStop(1, colors[3]);
+    beam = ctx.createRadialGradient(0, 0, 0, 0, 0, 12);
+    beam.addColorStop(0, "#ffffff");
+    beam.addColorStop(.18, "#76ebffb0");
+    beam.addColorStop(1, "#6d8fff00");
+    draw();
   };
 
-  const resize = () => {
-    // En pantallas chicas basta 1.5x: la mitad de píxeles por frame.
-    DPR = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.5 : 2);
-    const rect = heroFx.getBoundingClientRect();
-    W = rect.width;
-    H = rect.height;
-    heroFx.width = Math.max(1, Math.round(W * DPR));
-    heroFx.height = Math.max(1, Math.round(H * DPR));
-  };
-
-  let boost = 0;
-  let target = 0;
-  let last = null;
-  heroPhoto.addEventListener("pointermove", (event) => {
-    const rect = heroPhoto.getBoundingClientRect();
-    const p = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-    if (last) target = Math.min(1, target + Math.hypot(p.x - last.x, p.y - last.y) / 240);
-    last = p;
-    target = Math.max(target, 0.5);
-  });
-  heroPhoto.addEventListener("pointerleave", () => { target = 0; last = null; });
-  heroPhoto.addEventListener("pointerdown", () => { target = 1; });
-
-  let t0 = performance.now();
-  const draw = (now) => {
-    const dt = Math.min(40, Math.max(0, now - t0));
-    t0 = now;
-    boost += (target - boost) * 0.06;
-    target *= 0.95;
-    const speed = 0.00016 + boost * 0.00075;
-
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, "#060a22");
-    bg.addColorStop(0.55, "#0c1540");
-    bg.addColorStop(1, "#141a5a");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    const nx = NODE.x * W;
-    const ny = NODE.y * H;
-    const halo = ctx.createRadialGradient(nx, ny, 0, nx, ny, Math.max(W, H) * 0.5);
-    halo.addColorStop(0, `rgba(96,255,255,${0.12 + boost * 0.12})`);
-    halo.addColorStop(0.5, "rgba(48,80,180,0.05)");
-    halo.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = halo;
-    ctx.fillRect(0, 0, W, H);
-
+  const draw = () => {
+    ctx.clearRect(0, 0, width, height);
+    if (motionQuery.matches) return;
     ctx.globalCompositeOperation = "lighter";
-
-    bokeh.forEach((b) => {
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      if (b.x < -0.1) b.x = 1.1;
-      if (b.x > 1.1) b.x = -0.1;
-      if (b.y < -0.1) b.y = 1.1;
-      if (b.y > 1.1) b.y = -0.1;
-      const r = b.r * W;
-      ctx.globalAlpha = b.a;
-      ctx.drawImage(glowFor(b.c), b.x * W - r, b.y * H - r, r * 2, r * 2);
-    });
-    ctx.globalAlpha = 1;
-
-    streams.forEach((s) => {
+    for (let i = 0; i < (low ? 38 : stars.length); i++) {
+      const s = stars[i];
+      ctx.globalAlpha = .32 + .25 * Math.sin(time * 1.5 + s.phase);
+      ctx.fillStyle = colors[i % 4];
+      ctx.fillRect(s.x * width + px * s.size, s.y * height + py * s.size, s.size, s.size);
+    }
+    const base = height - (mobile.matches ? 188 : 170);
+    const amplitude = Math.min(width * .052, 72);
+    for (let i = 0; i < (low ? 10 : strands.length); i++) {
+      const { phase, speed, depth } = strands[i];
+      const wave = (t) => base + py * depth +
+        amplitude * (.47 * Math.sin(7 * t + .55 * Math.cos(phase + time * .48) + time * .32) +
+          (depth - .5) * (1.1 + .75 * Math.sin(10 * t + time * .42)) - t ** 5);
       ctx.beginPath();
-      s.pts.forEach((pt, i) => {
-        const x = pt[0] * W;
-        const y = pt[1] * H;
-        if (i) ctx.lineTo(x, y);
-        else ctx.moveTo(x, y);
-      });
-      ctx.strokeStyle = `rgba(${s.c[0]},${s.c[1]},${s.c[2]},${0.16 + boost * 0.14})`;
-      ctx.lineWidth = 2;
+      for (let j = 0; j <= 50; j++) {
+        ctx.lineTo(width * j / 50, wave(j / 50));
+      }
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = .65 + depth;
+      ctx.globalAlpha = .12 + .21 * depth;
       ctx.stroke();
-    });
-
-    streams.forEach((s) => {
-      const glow = glowFor(s.c);
-      s.packets.forEach((pk) => {
-        pk.t += speed * dt;
-        pk.t -= Math.floor(pk.t);
-        const idx = pk.t * SAMPLES;
-        const i0 = Math.floor(idx);
-        const i1 = Math.min(SAMPLES, i0 + 1);
-        const f = idx - i0;
-        const a = s.pts[i0];
-        const b = s.pts[i1];
-        const x = (a[0] + (b[0] - a[0]) * f) * W;
-        const y = (a[1] + (b[1] - a[1]) * f) * H;
-
-        const trail = Math.max(0, i0 - Math.round(5 + boost * 12));
-        ctx.beginPath();
-        for (let i = trail; i <= i0; i += 1) {
-          const px = s.pts[i][0] * W;
-          const py = s.pts[i][1] * H;
-          if (i === trail) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.strokeStyle = `rgba(${s.c[0]},${s.c[1]},${s.c[2]},0.5)`;
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-
-        const r = 11 + boost * 9;
-        ctx.drawImage(glow, x - r, y - r, r * 2, r * 2);
-        ctx.fillStyle = "rgba(255,255,255,0.95)";
-        ctx.beginPath();
-        ctx.arc(x, y, 1.8, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    });
-
-    const pulse = 1 + Math.sin(now / 380) * 0.08 + boost * 0.15;
-    const nr = (66 + boost * 44) * pulse;
-    ctx.drawImage(glowFor(C.cyan), nx - nr, ny - nr, nr * 2, nr * 2);
-    ctx.fillStyle = "rgba(255,255,255,0.95)";
-    ctx.beginPath();
-    ctx.arc(nx, ny, 6 + boost * 3, 0, Math.PI * 2);
-    ctx.fill();
-
-    const ringR = (108 + boost * 34) * pulse;
-    ctx.strokeStyle = "rgba(96,255,255,0.4)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(nx, ny, ringR, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(224,80,255,0.3)";
-    const rot = (now / 2000) % (Math.PI * 2);
-    ctx.beginPath();
-    ctx.arc(nx, ny, ringR * 1.4, rot, rot + Math.PI * 1.3);
-    ctx.stroke();
-
-    sparks.forEach((sp) => {
-      const a = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(now / 500 + sp.ph));
-      ctx.fillStyle = `rgba(${sp.c[0]},${sp.c[1]},${sp.c[2]},${a * 0.8})`;
-      ctx.beginPath();
-      ctx.arc(sp.x * W, sp.y * H, 1.4, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    ctx.globalCompositeOperation = "source-over";
-    heroPhoto.classList.toggle("is-fast", boost > 0.4);
-  };
-
-  if ("ResizeObserver" in window) {
-    new ResizeObserver(resize).observe(heroFx);
-  } else {
-    window.addEventListener("resize", resize, { passive: true });
-  }
-
-  // Solo dibuja mientras el hero está en pantalla y la pestaña visible.
-  let heroVisible = true;
-  let rafId = 0;
-  let userPaused = false;
-  const heroPause = qs("#heroPause");
-  // En celular se dibuja a ~30 fps: la animación sigue fluida y cuesta la mitad.
-  let lastDraw = 0;
-  const loop = (now) => {
-    rafId = 0;
-    if (!heroVisible || document.hidden || userPaused || motionQuery.matches) return;
-    if (window.innerWidth >= 700 || now - lastDraw >= 30) {
-      lastDraw = now;
-      draw(now);
+      const t = (time * speed + phase) % 1;
+      ctx.save();
+      ctx.translate(t * width, wave(t));
+      ctx.scale(1.5 + depth, .45 + depth * .45);
+      ctx.fillStyle = beam;
+      ctx.globalAlpha = .78;
+      ctx.fillRect(-12, -12, 24, 24);
+      ctx.restore();
     }
-    rafId = requestAnimationFrame(loop);
-  };
-  const start = () => {
-    if (rafId || userPaused || motionQuery.matches || document.hidden || !heroVisible) return;
-    t0 = performance.now();
-    rafId = requestAnimationFrame(loop);
+    ctx.globalAlpha = 1;
   };
 
-  // WCAG 2.2.2: el usuario puede pausar la animación; el último fotograma queda quieto en el canvas.
-  heroPause?.addEventListener("click", () => {
-    userPaused = !userPaused;
-    heroPause.setAttribute("aria-pressed", String(userPaused));
-    qs("span", heroPause).textContent = userPaused ? "Reanudar animación" : "Pausar animación";
-    const icon = qs("[data-lucide], svg", heroPause);
-    if (icon) icon.setAttribute("data-lucide", userPaused ? "play" : "pause");
-    if (window.lucide) window.lucide.createIcons();
-    if (userPaused) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
-    } else {
-      start();
+  const tick = (now) => {
+    frame = requestAnimationFrame(tick);
+    const dt = now - last;
+    if (dt < (low ? 40 : 1000 / 36)) return;
+    if (!low && dt > 54 && ++slow > 14) { low = true; size(); }
+    last = now;
+    time += Math.min(dt, 80) / 1000;
+    px += (aimX - px) * .07;
+    py += (aimY - py) * .07;
+    draw();
+  };
+  const sync = () => {
+    cancelAnimationFrame(frame);
+    if (motionQuery.matches) return ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (inView && !document.hidden && !paused) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
     }
-  });
-  const stopHero = () => {
-    cancelAnimationFrame(rafId);
-    rafId = 0;
   };
-  onMotionChange(() => {
-    if (motionQuery.matches) stopHero();
-    else { resize(); start(); }
+  pause.addEventListener("click", () => {
+    paused = !paused;
+    pause.setAttribute("aria-pressed", String(paused));
+    qs("span", pause).textContent = paused ? "Reanudar animación" : "Pausar animación";
+    sync();
   });
-
+  hero.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || motionQuery.matches || paused) return;
+    aimX = (event.clientX / width - .5) * 24;
+    aimY = ((event.clientY - hero.getBoundingClientRect().top) / height - .5) * 16;
+  });
+  hero.addEventListener("pointerleave", () => { aimX = aimY = 0; });
+  document.addEventListener("visibilitychange", sync);
+  onMotionChange(sync);
+  size();
+  new ResizeObserver(size).observe(hero);
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver(
-      (entries) => {
-        heroVisible = entries.some((entry) => entry.isIntersecting);
-        if (heroVisible) start();
-        else stopHero();
-      },
-      { threshold: 0.05 }
-    ).observe(heroPhoto);
+    new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }).observe(hero);
+  } else {
+    const check = () => { inView = hero.getBoundingClientRect().bottom > 0; sync(); };
+    window.addEventListener("scroll", check, { passive: true });
+    check();
   }
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopHero();
-    else if (heroVisible) start();
-  });
-
-  resize();
-  start();
+} else {
+  pause.hidden = true;
 }
 
-/* ---------- Estado "en línea" (horario Lima, UTC-5) ---------- */
+/* Los valores reales y el contenido están presentes desde el HTML. */
+const count = (element) => {
+  const target = Number(element.textContent);
+  const start = performance.now();
+  const step = (now) => {
+    const fraction = motionQuery.matches ? 1 : Math.max(0, Math.min(1, (now - start) / 620));
+    element.textContent = String(Math.round(target * (1 - (1 - fraction) ** 3))).padStart(3, "\u2007");
+    if (fraction < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+};
+
+if ("IntersectionObserver" in window) {
+  const enter = new IntersectionObserver((entries) => {
+    let delay = 0;
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const node = entry.target;
+      enter.unobserve(node);
+      if (motionQuery.matches) return;
+      if (node.matches(".plan-speed strong")) return count(node);
+      node.style.setProperty("--delay", Math.min(240, delay) + "ms");
+      node.classList.add("arrived");
+      delay += 55;
+    });
+  }, { rootMargin: "0px 0px -3%" });
+  qsa(".section-heading, .plan-speed strong, .benefit-list article, .mesh-photo, .compare-vs, .lag-facts article, .review-card, .lead-form")
+    .forEach((el) => enter.observe(el));
+}
+
+/* Respuesta al puntero y a la pulsación. */
+const magnet = qs(".hero-actions .btn-wa");
+[magnet, ...planCards].forEach((item) => {
+  if (item !== magnet) {
+    const light = document.createElement("span");
+    light.className = "plan-light";
+    light.setAttribute("aria-hidden", "true");
+    item.append(light);
+  }
+  const reset = () => {
+    for (const prop of ["--x", "--y", "--rx", "--ry", "transform"]) item.style.removeProperty(prop);
+  };
+  item.addEventListener("pointerleave", reset);
+  item.addEventListener("pointercancel", reset);
+  onMotionChange(reset);
+  item.addEventListener("pointermove", (event) => {
+    if (motionQuery.matches || event.pointerType !== "mouse") return;
+    const rect = item.getBoundingClientRect();
+    const x = event.clientX - rect.left, y = event.clientY - rect.top;
+    const dx = x / rect.width - .5, dy = y / rect.height - .5;
+    if (item === magnet) {
+      item.style.transform = `translate(${dx * 9}px, ${dy * 7}px)`;
+    } else {
+      item.style.setProperty("--rx", -dy * 4 + "deg");
+      item.style.setProperty("--ry", dx * 4 + "deg");
+      item.style.setProperty("--x", x + "px");
+      item.style.setProperty("--y", y + "px");
+    }
+  });
+});
+
+qsa(".btn").forEach((button) => {
+  button.addEventListener("pointerdown", (event) => {
+    if (motionQuery.matches) return;
+    const wave = document.createElement("span");
+    const rect = button.getBoundingClientRect();
+    wave.className = "wave";
+    wave.style.left = event.clientX - rect.left + "px";
+    wave.style.top = event.clientY - rect.top + "px";
+    button.append(wave);
+    setTimeout(() => wave.remove(), 580);
+  });
+});
 
 const onlineState = qs("#onlineState");
 
@@ -685,6 +591,22 @@ const validateFields = (form, rules) => {
   return values;
 };
 
+const send = (form, message) => {
+  const button = qs('[type="submit"]', form);
+  if (button.disabled) return;
+  const label = button.lastChild;
+  const original = label.textContent;
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  label.textContent = "Abriendo WhatsApp…";
+  openWhatsApp(message);
+  setTimeout(() => {
+    label.textContent = original;
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+  }, 1250);
+};
+
 /* ---------- Consulta de cobertura ---------- */
 
 const coverageForm = qs("#coverageForm");
@@ -695,7 +617,7 @@ coverageForm?.addEventListener("submit", (event) => {
   const values = validateFields(coverageForm, { zona: "zone" });
   if (!values) return;
 
-  openWhatsApp(
+  send(coverageForm,
     `Hola Connect Star, quiero validar si hay cobertura de fibra óptica en mi zona: ${values.zona}.`
   );
 });
@@ -727,17 +649,33 @@ leadForm?.addEventListener("submit", (event) => {
     .filter(Boolean)
     .join("\n");
 
-  openWhatsApp(text);
+  send(leadForm, text);
 });
 
-/* ---------- FAQ: solo una abierta ---------- */
+qsa('form [type="submit"]').forEach((button) => { button.disabled = false; });
 
-qsa(".faq-list details").forEach((detail) => {
-  detail.addEventListener("toggle", () => {
-    if (!detail.open) return;
-    qsa(".faq-list details").forEach((other) => {
-      if (other !== detail) other.open = false;
+/* El alto lo resuelve details. Se anima el cambio de posición sin recalcular el diseño en cada cuadro. */
+const questions = qsa(".faq-list details");
+questions.forEach((detail) => {
+  qs("summary", detail).addEventListener("click", (event) => {
+    event.preventDefault();
+    const displaced = [...questions, qs(".client-strip"), qs(".site-footer")];
+    const before = displaced.map((item) => item.getBoundingClientRect().top);
+    const opening = !detail.open;
+    questions.forEach((item) => { item.open = item === detail && opening; });
+    if (motionQuery.matches || !detail.animate) return;
+    const after = displaced.map((item) => item.getBoundingClientRect().top);
+    displaced.forEach((item, i) => {
+      const dy = before[i] - after[i];
+      if (dy) item.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }],
+        { duration: 320, easing: "ease-out" });
     });
+    if (opening) {
+      const answer = qs("p", detail);
+      answer.style.transformOrigin = "top";
+      answer.animate([{ transform: "scaleY(.15)", opacity: 0 }, { transform: "none", opacity: 1 }],
+        { duration: 320, easing: "ease-out" });
+    }
   });
 });
 
@@ -766,11 +704,15 @@ const setActiveNav = () => {
 /* ---------- Header con sombra al hacer scroll + volver arriba ---------- */
 
 const backTop = qs("#backTop");
+const progress = qs(".progress");
 
 const onScroll = () => {
   const y = window.scrollY;
 
-  header?.classList.toggle("is-scrolled", y > 70);
+  const extent = document.documentElement.scrollHeight - innerHeight;
+  progress.style.transform = `scaleX(${Math.max(0, Math.min(1, y / (extent || 1)))})`;
+  syncMobileBar();
+  header?.classList.toggle("is-scrolled", y > 48);
   backTop?.classList.toggle("show", y > 700);
   setActiveNav();
 };

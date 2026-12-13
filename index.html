@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-PE">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -9,17 +9,24 @@
       content="Connect Star: internet 100% fibra óptica desde S/50 e Internet + TV HD desde S/70. WiFi 6 y mesh en los planes de S/100 y S/130, con promo de 1000 Mbps x 3 meses. Consulta cobertura por WhatsApp."
     />
     <link rel="canonical" href="https://cstar.pe/" />
-    <meta name="theme-color" content="#070a1f" />
+    <meta name="theme-color" content="#07091a" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Connect Star | Internet 100% Fibra Óptica" />
     <meta
       property="og:description"
       content="Internet desde S/50, Internet + TV HD desde S/70. WiFi 6 y mesh en planes de S/100 y S/130 con promo 1000 Mbps x 3 meses. Atención directa por WhatsApp."
     />
-    <meta property="og:image" content="./assets/img/og-cover.jpg?v=20261020b" />
-    <link rel="icon" type="image/png" href="./assets/favicon.png?v=20261020b" />
+    <meta property="og:image" content="https://cstar.pe/assets/img/og-cover.jpg?v=20261213a" />
+    <link rel="icon" type="image/png" href="./assets/favicon.png?v=20261213a" />
     <link rel="preload" href="./assets/exo-2-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=20261022b" />
+    <noscript><style>
+      .plan-controls, .nav-toggle, .hero-pause, .promo-cta, button[type="submit"], .compare-cta, .client-actions, .back-top {display:none!important}
+      .site-header {position:relative!important}
+      .nav-shell {flex-wrap:wrap;height:auto!important}
+      .btn-plan {display:none!important}
+      .main-nav {order:2;width:100%;display:flex!important;position:static!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center}
+    </style></noscript>
+    <link rel="stylesheet" href="./styles.css?v=20261213a" />
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -29,13 +36,41 @@
       "telephone": "+51967967540",
       "areaServed": "Perú",
       "priceRange": "S/50 - S/130",
-      "image": "./assets/connect-star-logo.png"
+      "image": "https://cstar.pe/assets/connect-star-logo.png?v=20261213a"
     }
     </script>
   </head>
-  <body>
+  <body id="inicio">
     <!-- Glifo oficial de WhatsApp (sprite reutilizable) -->
     <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3 6.4 7 1-5 4.9 1.2 7L12 18l-6.2 3.3L7 14.3 2 9.4l7-1Z"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h3l2 5-2.5 2a16 16 0 0 0 6.5 6.5l2-2.5 5 2v3q0 2-2 2A18 18 0 0 1 3 5q0-2 2-2Z"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+      <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a10 10 0 1 1 16 0H4Zm7-5 6-5-4 7Z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+      <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 2 3 6q0 12 9 16 9-4 9-16ZM8 12l3 3 5-6"/></symbol>
+      <symbol id="i-shield-alert" viewBox="0 0 24 24"><path d="M12 2 3 6q0 12 9 16 9-4 9-16ZM12 7v5m0 3v.2"/></symbol>
+      <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14 4a6 6 0 0 0-2 7l-9 8a2 2 0 0 0 3 3l8-9a6 6 0 0 0 7-7l-4 4-3-3 4-4q-2-.5-4 1Z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4h2v16H7zM15 4h2v16h-2z"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></symbol>
+      <symbol id="i-badge-check" viewBox="0 0 24 24"><path d="M12 2l4 2 4 1 1 5 1 3-3 4-2 4-5-1-5 1-2-4-3-4 1-3 1-5 4-1ZM8 12l3 3 5-6"/></symbol>
+      <symbol id="i-radio-tower" viewBox="0 0 24 24"><path d="M7 21l5-11 5 11M9 18h6M8 5q-4 4 0 8M16 5q4 4 0 8M5 2q-7 7 0 14M19 2q7 7 0 14M11 9a1 1 0 1 0 2 0 1 1 0 1 0-2 0"/></symbol>
+      <symbol id="i-monitor-play" viewBox="0 0 24 24"><path d="M2 4h20v13H2ZM10 8l5 2.5-5 2.5ZM12 17v3m-5 0h10"/></symbol>
+      <symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="M7 20V4L3 8m4-4 4 4m6-4v16l-4-4m4 4 4-4"/></symbol>
+      <symbol id="i-router" viewBox="0 0 24 24"><path d="M2 14h20v7H2ZM6 17.5h.1m4 0h.1M5 5q7-6 14 0M8 8q4-3 8 0m-4 3v.1"/></symbol>
+      <symbol id="i-check-circle-2" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM7 12l3 3 6-6"/></symbol>
+      <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M10 4H4v16h16v-6M11 13 21 3m-8 0h8v8"/></symbol>
+      <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3m4 4 3 3-3 3m-4 4-3 3-3-3m-4-4-3-3 3-3"/></symbol>
+      <symbol id="i-crosshair" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM1 12h6m10 0h6M12 1v6m0 10v6"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M1 12h6L10 3l4 18 3-9h6"/></symbol>
+      <symbol id="i-clock-3" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6h5"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M10 4q0 8 8 9-8 1-8 9 0-8-8-9 8-1 8-9ZM19 2v6m-3-3h6"/></symbol>
+      <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2l3 2 4-2 4 2 3-2v20l-3-2-4 2-4-2-3 2ZM9 9h6m-6 5h6"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 21V3l-7 7m7-7 7 7"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v18l-7-7m7 7 7-7"/></symbol>
+      <symbol id="i-layout-grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22Q4 14 4 10a8 8 0 1 1 16 0q0 4-8 12ZM9 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></symbol>
       <symbol id="wa-ico" viewBox="0 0 24 24">
         <path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.885-9.885 9.885m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/>
       </symbol>
@@ -43,29 +78,30 @@
 
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-    <header class="site-header" id="inicio">
-      <!-- Franja de promo estacional. El texto se edita en script.js (constante PROMO_ESTACIONAL);
-           si esa constante queda vacía, script.js retira esta franja entera. -->
-      <div class="top-strip" id="promoEstacional" hidden>
-        <p class="promo-ticker">
-          <span class="live-dot" aria-hidden="true"></span>
-          <span class="promo-text"></span>
-        </p>
-        <button class="promo-cta" type="button" id="promoEstacionalBtn">
-          <svg class="ico-wa" aria-hidden="true"><use href="#wa-ico"></use></svg>
-          <span>Pedir por WhatsApp</span>
-        </button>
-        <a class="strip-phone" href="tel:+51967967540">
-          <i data-lucide="phone"></i>
-          967 967 540
-        </a>
-      </div>
+    <!-- Franja de promo estacional. El texto se edita en script.js (constante PROMO_ESTACIONAL);
+         si esa constante queda vacía, script.js retira esta franja entera. -->
+    <div class="top-strip" id="promoEstacional">
+      <p class="promo-ticker">
+        <svg class="ico i-star" aria-hidden="true"><use href="#i-star"/></svg>
+        <span class="promo-text">Navidad Connect Star: instalación gratis hasta el 31 de diciembre</span>
+      </p>
+      <button class="promo-cta" type="button" id="promoEstacionalBtn">
+        <svg class="ico-wa" aria-hidden="true"><use href="#wa-ico"></use></svg>
+        <span>Pedir por WhatsApp</span>
+      </button>
+    </div>
 
+    <header class="site-header">
+      <div class="progress" aria-hidden="true"></div>
       <div class="nav-shell">
         <a class="brand" href="#inicio">
-          <img src="./assets/connect-star-logo.webp?v=20261020b" alt="Connect Star" width="900" height="801" />
+          <img src="./assets/connect-star-logo.webp?v=20261213a" alt="Connect Star" width="180" height="161" />
         </a>
 
+        <a class="header-phone" href="tel:+51967967540"><svg class="ico i-phone" aria-hidden="true"><use href="#i-phone"/></svg>967 967 540</a>
+        <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-controls="mainNav" aria-expanded="false">
+          <svg class="ico i-menu" aria-hidden="true"><use href="#i-menu"/></svg><svg class="ico i-close" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
         <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
           <a href="#planes">Planes</a>
           <a href="#cobertura">Cobertura</a>
@@ -73,15 +109,6 @@
           <a href="#opiniones">Opiniones</a>
           <a href="#contacto">Contacto</a>
         </nav>
-
-        <a class="header-cta" href="https://wa.me/51967967540?text=Hola%20Connect%20Star%2C%20quiero%20informaci%C3%B3n%20sobre%20sus%20planes." target="_blank" rel="noopener">
-          <svg class="ico-wa" aria-hidden="true"><use href="#wa-ico"></use></svg>
-          <span>WhatsApp</span>
-        </a>
-
-        <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-controls="mainNav" aria-expanded="false">
-          <i data-lucide="menu"></i>
-        </button>
       </div>
     </header>
 
@@ -90,45 +117,30 @@
       <section class="hero-section" aria-labelledby="heroTitle">
         <div class="hero-grid">
           <div class="hero-copy">
-            <p class="hero-kicker">Internet hogar · 100% fibra óptica</p>
+            <p class="hero-kicker"><svg class="ico i-radio-tower" aria-hidden="true"><use href="#i-radio-tower"/></svg>Internet hogar · 100% fibra óptica</p>
             <h1 id="heroTitle">Velocidad real para <span>todo tu hogar.</span></h1>
-            <p class="hero-lede">
-              Streaming, gaming y trabajo, todos conectados.
-              <strong>Internet desde S/50 al mes.</strong> Con TV HD desde S/70.
-            </p>
-
+            <p class="hero-lede">Streaming, gaming y trabajo, todos conectados.</p>
             <div class="hero-actions">
               <a class="btn btn-wa" href="https://wa.me/51967967540?text=Hola%20Connect%20Star%2C%20quiero%20contratar%20un%20plan%20de%20fibra%20%C3%B3ptica." target="_blank" rel="noopener">
                 <svg class="ico-wa" aria-hidden="true"><use href="#wa-ico"></use></svg>
                 Contratar ahora
               </a>
-              <a class="btn btn-ghost" href="#planes">
-                Ver planes
-              </a>
+              <a class="btn btn-ghost" href="#planes">Ver planes <svg class="ico i-down" aria-hidden="true"><use href="#i-down"/></svg></a>
             </div>
-
-            <ul class="trust-row" aria-label="Garantías del servicio">
-              <li><i data-lucide="gauge"></i>Velocidad simétrica</li>
-              <li><i data-lucide="shield-check"></i>Atención personalizada</li>
-              <li><i data-lucide="wrench"></i>Instalación coordinada</li>
-            </ul>
           </div>
 
-          <div class="hero-visual">
-            <figure class="hero-photo">
-              <!-- IMAGEN: reemplazar assets/img/hero-hogar.jpg con foto real (ver GUIA-IMAGENES.md) -->
-              <img src="./assets/img/hero-hogar.jpg?v=20261020b" alt="Ilustración de haces de fibra óptica luminosos" width="1600" height="1200" loading="eager" fetchpriority="high" />
-              <canvas class="hero-fx" aria-hidden="true"></canvas>
-              <figcaption class="hero-facts">
-                <span><strong>1000 Mbps</strong> 3 primeros meses en S/100 y S/130</span>
-                <span><strong>WiFi 6</strong> + Mesh en S/100 y S/130</span>
-              </figcaption>
-              <button class="hero-pause" type="button" id="heroPause" aria-pressed="false">
-                <i data-lucide="pause"></i>
-                <span>Pausar animación</span>
-              </button>
-            </figure>
-          </div>
+          <figure class="hero-photo">
+            <img src="./assets/img/hero-hogar.jpg?v=20261213a" alt="Casa conectada por fibra óptica bajo una constelación" width="1600" height="1200" fetchpriority="high" />
+          </figure>
+          <canvas class="hero-fx" aria-hidden="true"></canvas>
+          <button class="hero-pause" type="button" id="heroPause" aria-pressed="false">
+            <svg class="ico i-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="ico i-play" aria-hidden="true"><use href="#i-play"/></svg><span>Pausar animación</span>
+          </button>
+          <ul class="hero-facts">
+            <li><svg class="ico i-gauge" aria-hidden="true"><use href="#i-gauge"/></svg><div>Internet desde <strong>S/50</strong> al mes.<small>Con TV HD desde S/70.</small></div></li>
+            <li><svg class="ico i-star" aria-hidden="true"><use href="#i-star"/></svg><div><strong>1000 Mbps</strong><small>3 primeros meses en S/100 y S/130</small></div></li>
+            <li><svg class="ico i-router" aria-hidden="true"><use href="#i-router"/></svg><div><strong>WiFi 6</strong><small>+ Mesh en S/100 y S/130</small></div></li>
+          </ul>
         </div>
       </section>
 
@@ -165,10 +177,10 @@
               <small>x mes</small>
             </div>
             <ul class="plan-features">
-              <li><i data-lucide="check"></i>100% fibra óptica al hogar</li>
-              <li><i data-lucide="check"></i>Velocidad simétrica de subida</li>
-              <li><i data-lucide="check"></i>Router ONU doble banda</li>
-              <li><i data-lucide="check"></i>Soporte por WhatsApp</li>
+              <li><svg class="ico i-check" aria-hidden="true"><use href="#i-check"/></svg>100% fibra óptica al hogar</li>
+              <li><svg class="ico i-check" aria-hidden="true"><use href="#i-check"/></svg>Velocidad simétrica de subida</li>
+              <li><svg class="ico i-check" aria-hidden="true"><use href="#i-check"/></svg>Router ONU doble banda</li>
+              <li><svg class="ico i-check" aria-hidden="true"><use href="#i-check"/></svg>Soporte por WhatsApp</li>
             </ul>
             <div class="plan-ctas">
               <button class="btn btn-wa btn-plan" type="button" data-whatsapp-plan="Plan S/ 50 - 200 Mbps solo internet">
@@ -192,10 +204,10 @@
               <small>x mes</small>
             </div>
             <ul class="plan-features">
-              <li><i data-lucide="check"></i>100% fibra óptica al hogar</li>
-              <li><i data-lucide="check"></i>Más de 90 canales HD</li>
-              <li><i data-lucide="check"></i>Router ONU doble banda</li>
-              <li><i data-lucide="check"></i>Soporte por WhatsApp</li>
+              <li><svg class="ico i-check" aria-hidden="true"><use href="#i-check"/></svg>100% fibra óptica al hogar</li>
+              <li><svg class="ico i-check" aria-hidden="true"><use href="#i-check"/></svg>Más de 90 canales HD</li>
+              <li><svg class="ico i-check" aria-hidden="true"><use href="#i-check"/></svg>Router ONU doble banda</li>
+              <li><svg class="ico i-check" aria-hidden="true"><use href="#i-check"/></svg>Soporte por WhatsApp</li>
             </ul>
             <div class="plan-ctas">
               <button class="btn btn-wa btn-plan" type="button" data-whatsapp-plan="Plan S/ 70 - 300 Mbps con TV">
@@ -206,7 +218,7 @@
           </article>
 
           <article class="plan-card featured" data-type="tv" data-plan="Plan recomendado S/ 100">
-            <div class="plan-ribbon">Recomendado</div>
+            <div class="plan-ribbon"><svg class="ico i-star" aria-hidden="true"><use href="#i-star"/></svg> Recomendado</div>
             <div class="plan-top">
               <strong>Internet + TV</strong>
               <span>WiFi 6</span>
@@ -224,9 +236,9 @@
             </div>
             <ul class="plan-features">
 
-              <li><i data-lucide="check"></i>Más de 90 canales HD</li>
-              <li><i data-lucide="check"></i>Router WiFi 6 + 1 punto mesh</li>
-              <li><i data-lucide="check"></i>Ideal para gaming y 4K</li>
+              <li><svg class="ico i-check" aria-hidden="true"><use href="#i-check"/></svg>Más de 90 canales HD</li>
+              <li><svg class="ico i-check" aria-hidden="true"><use href="#i-check"/></svg>Router WiFi 6 + 1 punto mesh</li>
+              <li><svg class="ico i-check" aria-hidden="true"><use href="#i-check"/></svg>Ideal para gaming y 4K</li>
             </ul>
             <div class="plan-ctas">
               <button class="btn btn-wa btn-plan" type="button" data-whatsapp-plan="Plan recomendado S/ 100 - 500 Mbps con TV, promo 1000 Mbps x 3 meses">
@@ -253,10 +265,10 @@
               <small>x mes</small>
             </div>
             <ul class="plan-features">
-              <li><i data-lucide="check"></i>Soporte por WhatsApp</li>
-              <li><i data-lucide="check"></i>Más de 90 canales HD</li>
-              <li><i data-lucide="check"></i>Router WiFi 6 + 2 puntos mesh</li>
-              <li><i data-lucide="check"></i>Cobertura total del hogar</li>
+              <li><svg class="ico i-check" aria-hidden="true"><use href="#i-check"/></svg>Soporte por WhatsApp</li>
+              <li><svg class="ico i-check" aria-hidden="true"><use href="#i-check"/></svg>Más de 90 canales HD</li>
+              <li><svg class="ico i-check" aria-hidden="true"><use href="#i-check"/></svg>Router WiFi 6 + 2 puntos mesh</li>
+              <li><svg class="ico i-check" aria-hidden="true"><use href="#i-check"/></svg>Cobertura total del hogar</li>
             </ul>
             <div class="plan-ctas">
               <button class="btn btn-wa btn-plan" type="button" data-whatsapp-plan="Plan S/ 130 - 800 Mbps con TV, promo 1000 Mbps x 3 meses">
@@ -267,6 +279,8 @@
           </article>
         </div>
 
+        <noscript><a href="https://wa.me/51967967540">Consultar planes por WhatsApp</a></noscript>
+        <div class="plan-dots" role="group" aria-label="Ir a un plan"></div>
         <p class="plans-note">
           Precios y promociones sujetos a cobertura, disponibilidad técnica y stock de equipos.
         </p>
@@ -276,6 +290,7 @@
       <section class="coverage-section section-pad" id="cobertura" aria-labelledby="coverageTitle">
         <div class="coverage-card">
           <div class="coverage-copy">
+            <svg class="ico i-pin" aria-hidden="true"><use href="#i-pin"/></svg>
             <h2 id="coverageTitle">¿La fibra de Connect Star ya llegó a tu zona?</h2>
             <p>
               Escríbenos tu distrito o una referencia de tu dirección y validamos la factibilidad
@@ -292,7 +307,8 @@
               autocomplete="street-address"
               required
             />
-            <button class="btn btn-wa" type="submit">
+            <noscript><a href="https://wa.me/51967967540">Consultar por WhatsApp</a></noscript>
+            <button class="btn btn-wa" type="submit" disabled>
               <svg class="ico-wa" aria-hidden="true"><use href="#wa-ico"></use></svg>
               Validar por WhatsApp
             </button>
@@ -305,8 +321,8 @@
         <div class="benefits-layout">
           <figure class="benefits-photo">
             <!-- IMAGEN: reemplazar assets/img/instalacion-tecnico.jpg con foto real (ver GUIA-IMAGENES.md) -->
-            <img src="./assets/img/instalacion-tecnico.jpg?v=20261020b" alt="Ilustración de una casa con señal WiFi a la que llega una línea de fibra óptica" width="1200" height="900" loading="lazy" />
-            <figcaption><i data-lucide="badge-check"></i><strong>Instalación</strong> profesional</figcaption>
+            <img src="./assets/img/instalacion-tecnico.jpg?v=20261213a" alt="Conector de fibra óptica con haces de luz" width="1200" height="900" loading="lazy" />
+            <figcaption><svg class="ico i-badge-check" aria-hidden="true"><use href="#i-badge-check"/></svg><strong>Instalación</strong> profesional</figcaption>
           </figure>
 
           <div class="benefits-copy">
@@ -319,28 +335,28 @@
 
             <div class="benefit-list">
               <article>
-                <i data-lucide="radio-tower"></i>
+                <svg class="ico i-radio-tower" aria-hidden="true"><use href="#i-radio-tower"/></svg>
                 <div>
                   <h3>Fibra hasta tu hogar</h3>
                   <p>Conexión estable que mantiene el rendimiento aun con varios equipos conectados.</p>
                 </div>
               </article>
               <article>
-                <i data-lucide="monitor-play"></i>
+                <svg class="ico i-monitor-play" aria-hidden="true"><use href="#i-monitor-play"/></svg>
                 <div>
                   <h3>TV HD incluida</h3>
                   <p>Planes con más de 90 canales HD para completar tu entretenimiento familiar.</p>
                 </div>
               </article>
               <article>
-                <i data-lucide="arrow-up-down"></i>
+                <svg class="ico i-arrow-up-down" aria-hidden="true"><use href="#i-arrow-up-down"/></svg>
                 <div>
                   <h3>Velocidad simétrica</h3>
                   <p>Sube y descarga a la misma velocidad: videollamadas y juegos sin lag.</p>
                 </div>
               </article>
               <article>
-                <i data-lucide="router"></i>
+                <svg class="ico i-router" aria-hidden="true"><use href="#i-router"/></svg>
                 <div>
                   <h3>WiFi moderno</h3>
                   <p>Equipos doble banda, WiFi 6 y puntos mesh según el plan contratado.</p>
@@ -349,6 +365,11 @@
             </div>
           </div>
         </div>
+          <ul class="trust-row" aria-label="Garantías del servicio">
+            <li><svg class="ico i-gauge" aria-hidden="true"><use href="#i-gauge"/></svg>Velocidad simétrica</li>
+            <li><svg class="ico i-shield-check" aria-hidden="true"><use href="#i-shield-check"/></svg>Atención personalizada</li>
+            <li><svg class="ico i-wrench" aria-hidden="true"><use href="#i-wrench"/></svg>Instalación coordinada</li>
+          </ul>
       </section>
 
       <!-- ============ EQUIPOS / MESH ============ -->
@@ -361,9 +382,9 @@
               habitación sin perder potencia. Ideal para casas de más de un piso.
             </p>
             <ul class="mesh-points">
-              <li><i data-lucide="check-circle-2"></i>Un solo nombre de red para toda la casa</li>
-              <li><i data-lucide="check-circle-2"></i>Cambio automático al punto más cercano</li>
-              <li><i data-lucide="check-circle-2"></i>Instalación y configuración incluidas</li>
+              <li><svg class="ico i-check-circle-2" aria-hidden="true"><use href="#i-check-circle-2"/></svg>Un solo nombre de red para toda la casa</li>
+              <li><svg class="ico i-check-circle-2" aria-hidden="true"><use href="#i-check-circle-2"/></svg>Cambio automático al punto más cercano</li>
+              <li><svg class="ico i-check-circle-2" aria-hidden="true"><use href="#i-check-circle-2"/></svg>Instalación y configuración incluidas</li>
             </ul>
             <a class="btn btn-wa" href="https://wa.me/51967967540?text=Hola%20Connect%20Star%2C%20quiero%20saber%20m%C3%A1s%20del%20WiFi%206%20con%20mesh." target="_blank" rel="noopener">
               <svg class="ico-wa" aria-hidden="true"><use href="#wa-ico"></use></svg>
@@ -372,7 +393,8 @@
           </div>
           <figure class="mesh-photo">
             <!-- IMAGEN: reemplazar assets/img/router-mesh.jpg con foto real (ver GUIA-IMAGENES.md) -->
-            <img src="./assets/img/router-mesh.jpg?v=20261020b" alt="Ilustración de un router WiFi con antenas y un punto mesh conectado" width="1200" height="900" loading="lazy" />
+            <img src="./assets/img/router-mesh.jpg?v=20261213a" alt="Router WiFi 6 conectado a dos puntos mesh" width="1200" height="900" loading="lazy" />
+            <span class="signal" aria-hidden="true"></span>
           </figure>
         </div>
       </section>
@@ -409,13 +431,13 @@
               <span>¿No sabes cuánto tienes hoy?</span>
               <a href="https://www.speedtest.net/" target="_blank" rel="noopener nofollow">
                 Mídelo con Speedtest® by Ookla
-                <i data-lucide="external-link"></i>
+                <svg class="ico i-external-link" aria-hidden="true"><use href="#i-external-link"/></svg>
               </a>
             </p>
           </div>
 
           <div class="compare-side">
-            <div class="compare-results">
+            <div class="compare-results" aria-live="polite" aria-atomic="true">
               <div>
                 <strong><span id="cmpX">16,7</span>×</strong>
                 <span>la velocidad actual con el plan de 500 Mbps</span>
@@ -475,8 +497,8 @@
               </div>
             </div>
             <p class="lag-hint">
-              <i data-lucide="move"></i>
-              Mueve el mouse o el dedo sobre los paneles: el punto verde eres tú con fibra; el rojo,
+              <svg class="ico i-move" aria-hidden="true"><use href="#i-move"/></svg>
+              Mueve el mouse o el dedo sobre los paneles: el punto cian eres tú con fibra; el rojo,
               tú con una red congestionada.
             </p>
 
@@ -496,17 +518,17 @@
 
         <div class="lag-facts">
           <article>
-            <i data-lucide="crosshair"></i>
+            <svg class="ico i-crosshair" aria-hidden="true"><use href="#i-crosshair"/></svg>
             <h3>Ping bajo y estable</h3>
             <p>Fibra hasta tu casa, sin antenas compartidas. En juegos y videollamadas lo que importa es que el ping no salte.</p>
           </article>
           <article>
-            <i data-lucide="activity"></i>
+            <svg class="ico i-activity" aria-hidden="true"><use href="#i-activity"/></svg>
             <h3>Una red preparada</h3>
             <p>Dimensionamos la red para los momentos de mayor uso, cuando toda la familia está conectada.</p>
           </article>
           <article>
-            <i data-lucide="arrow-up-down"></i>
+            <svg class="ico i-arrow-up-down" aria-hidden="true"><use href="#i-arrow-up-down"/></svg>
             <h3>Subida simétrica</h3>
             <p>La misma velocidad para subir y descargar archivos, hacer videollamadas y compartir tus partidas.</p>
           </article>
@@ -578,21 +600,21 @@
 
           <ul class="trustops-list" aria-label="Atención y canales oficiales">
             <li>
-              <i data-lucide="clock-3"></i>
+              <svg class="ico i-clock-3" aria-hidden="true"><use href="#i-clock-3"/></svg>
               <div>
                 <strong id="onlineState"><span class="live-dot" aria-hidden="true"></span>En línea ahora</strong>
                 <span>Atención comercial todos los días de 8:00 a. m. a 10:00 p. m.</span>
               </div>
             </li>
             <li>
-              <i data-lucide="badge-check"></i>
+              <svg class="ico i-badge-check" aria-hidden="true"><use href="#i-badge-check"/></svg>
               <div>
                 <strong>Un solo canal oficial</strong>
                 <span>WhatsApp y llamadas únicamente al 967 967 540.</span>
               </div>
             </li>
             <li>
-              <i data-lucide="shield-alert"></i>
+              <svg class="ico i-shield-alert" aria-hidden="true"><use href="#i-shield-alert"/></svg>
               <div>
                 <strong>Compra segura</strong>
                 <span>Nunca te pediremos contraseñas ni códigos de verificación.</span>
@@ -601,9 +623,9 @@
           </ul>
 
           <div class="contact-points">
-            <span><i data-lucide="clock-3"></i>Respuesta comercial rápida</span>
-            <span><i data-lucide="shield-check"></i>Instalación sujeta a evaluación técnica</span>
-            <span><i data-lucide="sparkles"></i>Promociones según disponibilidad</span>
+            <span><svg class="ico i-clock-3" aria-hidden="true"><use href="#i-clock-3"/></svg>Respuesta comercial rápida</span>
+            <span><svg class="ico i-shield-check" aria-hidden="true"><use href="#i-shield-check"/></svg>Instalación sujeta a evaluación técnica</span>
+            <span><svg class="ico i-sparkles" aria-hidden="true"><use href="#i-sparkles"/></svg>Promociones según disponibilidad</span>
           </div>
         </div>
 
@@ -637,7 +659,8 @@
             <input type="checkbox" name="privacidad" required />
             <span>Acepto ser contactado por Connect Star para validar cobertura.</span>
           </label>
-          <button class="btn btn-wa form-submit" type="submit">
+          <noscript><a href="https://wa.me/51967967540">Enviar por WhatsApp</a></noscript>
+          <button class="btn btn-wa form-submit" type="submit" disabled>
             <svg class="ico-wa" aria-hidden="true"><use href="#wa-ico"></use></svg>
             Enviar por WhatsApp
           </button>
@@ -687,11 +710,11 @@
         </div>
         <div class="client-actions">
           <button class="btn btn-ghost" type="button" data-wa-context="Hola Connect Star, ya soy cliente y necesito soporte técnico con mi servicio.">
-            <i data-lucide="wrench"></i>
+            <svg class="ico i-wrench" aria-hidden="true"><use href="#i-wrench"/></svg>
             Soporte técnico
           </button>
           <button class="btn btn-ghost" type="button" data-wa-context="Hola Connect Star, ya soy cliente y quiero consultar mi recibo o registrar mi pago.">
-            <i data-lucide="receipt"></i>
+            <svg class="ico i-receipt" aria-hidden="true"><use href="#i-receipt"/></svg>
             Mi recibo / pagos
           </button>
         </div>
@@ -700,9 +723,9 @@
 
     <footer class="site-footer">
       <div class="footer-brand">
-        <img src="./assets/connect-star-logo.webp?v=20261020b" alt="Connect Star" width="900" height="801" />
+        <img src="./assets/connect-star-logo.webp?v=20261213a" alt="Connect Star" width="180" height="161" />
         <p>Internet 100% fibra óptica para hogares conectados.</p>
-        <a class="footer-phone" href="tel:+51967967540"><i data-lucide="phone"></i> 967 967 540</a>
+        <a class="footer-phone" href="tel:+51967967540"><svg class="ico i-phone" aria-hidden="true"><use href="#i-phone"/></svg> 967 967 540</a>
       </div>
       <div class="footer-links">
         <a href="#planes">Planes</a>
@@ -717,21 +740,17 @@
       </p>
     </footer>
 
-    <a class="floating-wa" href="https://wa.me/51967967540?text=Hola%20Connect%20Star%2C%20quiero%20informaci%C3%B3n%20sobre%20sus%20planes." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
-      <svg class="ico-wa" aria-hidden="true"><use href="#wa-ico"></use></svg>
-    </a>
-
     <button class="back-top" id="backTop" type="button" aria-label="Volver arriba">
-      <i data-lucide="arrow-up"></i>
+      <svg class="ico i-arrow-up" aria-hidden="true"><use href="#i-arrow-up"/></svg>
     </button>
 
     <nav class="mobile-bar" aria-label="Acciones rápidas">
       <a href="#planes">
-        <i data-lucide="layout-grid"></i>
+        <svg class="ico i-layout-grid" aria-hidden="true"><use href="#i-layout-grid"/></svg>
         Planes
       </a>
       <a href="tel:+51967967540">
-        <i data-lucide="phone"></i>
+        <svg class="ico i-phone" aria-hidden="true"><use href="#i-phone"/></svg>
         Llamar
       </a>
       <a class="mb-wa" href="https://wa.me/51967967540?text=Hola%20Connect%20Star%2C%20quiero%20informaci%C3%B3n%20sobre%20sus%20planes." target="_blank" rel="noopener">
@@ -740,7 +759,6 @@
       </a>
     </nav>
 
-    <script src="https://unpkg.com/lucide@0.454.0/dist/umd/lucide.min.js" defer></script>
-    <script src="./script.js?v=20261022b" defer></script>
+    <script src="./script.js?v=20261213a" defer></script>
   </body>
 </html>
